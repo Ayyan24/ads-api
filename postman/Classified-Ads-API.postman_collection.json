@@ -1,0 +1,727 @@
+{
+  "info": {
+    "name": "Classified Ads API",
+    "description": "Endpoints for auth, user profiles, categories/subcategories, ads CRUD, favorites, and search/filtering. Set the `baseUrl` collection variable to your deployed API URL before running.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://YOUR-DEPLOYED-API-URL.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "subcategoryId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "adId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health & System",
+      "item": [
+        {
+          "name": "API Welcome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Welcome to the Classified Ads REST API\",\n  \"data\": {\n    \"name\": \"Classified Ads REST API\",\n    \"version\": \"1.0.0\",\n    \"health\": \"/api/health\",\n    \"endpoints\": {\n      \"auth\": \"/api/auth\",\n      \"users\": \"/api/users\",\n      \"categories\": \"/api/categories\",\n      \"ads\": \"/api/ads\",\n      \"search\": \"/api/ads/search\",\n      \"favorites\": \"/api/favorites\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health"
+          },
+          "response": [
+            {
+              "name": "200 Healthy",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Classified Ads API is healthy\",\n  \"data\": {\n    \"status\": \"ok\",\n    \"timestamp\": \"2026-12-19T10:30:00.000Z\",\n    \"uptimeSeconds\": 42,\n    \"database\": {\n      \"connected\": true,\n      \"engine\": \"sqlite (sql.js)\",\n      \"mode\": \"file\"\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data?.token) pm.collectionVariables.set('token', json.data.token);",
+                  "  if (json.data?.user?.id) pm.collectionVariables.set('userId', String(json.data.user.id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ali Raza\",\n  \"email\": \"ali.raza@example.com\",\n  \"password\": \"Password@123\",\n  \"phone\": \"+92-300-1112223\",\n  \"location\": \"Karachi\",\n  \"bio\": \"Selling gently used electronics and gadgets.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Account registered successfully\",\n  \"data\": {\n    \"user\": {\n      \"id\": 3,\n      \"name\": \"Ali Raza\",\n      \"email\": \"ali.raza@example.com\",\n      \"role\": \"user\",\n      \"phone\": \"+92-300-1112223\",\n      \"location\": \"Karachi\",\n      \"bio\": \"Selling gently used electronics and gadgets.\",\n      \"avatarUrl\": \"\"\n    },\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (Demo User)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data?.token) pm.collectionVariables.set('token', json.data.token);",
+                  "  if (json.data?.user?.id) pm.collectionVariables.set('userId', String(json.data.user.id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@classifieds.dev\",\n  \"password\": \"Demo@12345\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Login successful\",\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Ayesha Khan\",\n      \"email\": \"demo@classifieds.dev\",\n      \"role\": \"user\"\n    },\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data?.token) pm.collectionVariables.set('adminToken', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@classifieds.dev\",\n  \"password\": \"Admin@12345\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Login successful\",\n  \"data\": {\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Admin User\",\n      \"email\": \"admin@classifieds.dev\",\n      \"role\": \"admin\"\n    },\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Current User (Protected)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Authenticated user retrieved successfully\",\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Ayesha Khan\",\n      \"email\": \"demo@classifieds.dev\",\n      \"role\": \"user\",\n      \"location\": \"Karachi\"\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Users",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/users/profile"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profile retrieved successfully\",\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Ayesha Khan\",\n      \"email\": \"demo@classifieds.dev\",\n      \"role\": \"user\",\n      \"location\": \"Karachi\"\n    },\n    \"stats\": {\n      \"totalAds\": 6,\n      \"activeAds\": 6,\n      \"totalFavorites\": 1\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update My Profile (PUT)",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ayesha Khan\",\n  \"phone\": \"+92-300-9876543\",\n  \"location\": \"Lahore\",\n  \"bio\": \"Verified seller offering quality laptops and phones.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users/profile"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Profile updated successfully\",\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Ayesha Khan\",\n      \"location\": \"Lahore\",\n      \"phone\": \"+92-300-9876543\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update My Profile (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Karachi\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users/profile"
+          },
+          "response": []
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Password@123\",\n  \"newPassword\": \"NewPassword@456\"\n}"
+            },
+            "url": "{{baseUrl}}/api/users/change-password"
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Ads",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/users/me/ads?page=1&limit=10"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Public User Profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users/{{userId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Public profile retrieved successfully\",\n  \"data\": {\n    \"user\": {\n      \"id\": 2,\n      \"name\": \"Ayesha Khan\",\n      \"location\": \"Karachi\",\n      \"bio\": \"Verified seller offering electronics, gadgets, and everyday items.\"\n    },\n    \"stats\": {\n      \"activeAds\": 6\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get User's Active Ads",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/users/{{userId}}/ads?page=1&limit=10"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Categories & Subcategories",
+      "item": [
+        {
+          "name": "List All Categories (with Subcategories)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Categories retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"Mobiles & Tablets\",\n      \"slug\": \"mobiles-and-tablets\",\n      \"description\": \"Smartphones, feature phones, tablets, and mobile accessories.\",\n      \"icon\": \"smartphone\",\n      \"adsCount\": 2,\n      \"subcategories\": [\n        { \"id\": 1, \"categoryId\": 1, \"name\": \"Smartphones\", \"slug\": \"mobiles-and-tablets-smartphones\" }\n      ]\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Category by ID or Slug",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories/electronics-and-computers"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Category (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data?.id) pm.collectionVariables.set('categoryId', String(json.data.id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Books & Hobbies\",\n  \"description\": \"Textbooks, novels, sports gear, and collectibles.\",\n  \"icon\": \"book\"\n}"
+            },
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Category created successfully\",\n  \"data\": {\n    \"id\": 7,\n    \"name\": \"Books & Hobbies\",\n    \"slug\": \"books-and-hobbies\",\n    \"description\": \"Textbooks, novels, sports gear, and collectibles.\",\n    \"icon\": \"book\",\n    \"adsCount\": 0,\n    \"subcategories\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Category (Admin)",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Updated description for books, sports, and hobbies.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "List Subcategories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}/subcategories"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Subcategory (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data?.id) pm.collectionVariables.set('subcategoryId', String(json.data.id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"University Textbooks\",\n  \"description\": \"Engineering, CS, and business textbooks.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}/subcategories"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Subcategory (Admin)",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Academic Textbooks\"\n}"
+            },
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}/subcategories/{{subcategoryId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Subcategory (Admin)",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}/subcategories/{{subcategoryId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Category (Admin)",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/categories/{{categoryId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Ads (CRUD)",
+      "item": [
+        {
+          "name": "List All Ads (Paginated)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ads?page=1&limit=10"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Ads retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"iPhone 14 Pro Max 256GB PTA Approved\",\n      \"price\": 285000,\n      \"currency\": \"PKR\",\n      \"condition\": \"like_new\",\n      \"location\": \"Karachi\",\n      \"status\": \"active\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 10,\n    \"totalPages\": 1,\n    \"hasNextPage\": false,\n    \"hasPrevPage\": false\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single Ad by ID",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/ads/{{adId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Ad (Protected)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data?.id) pm.collectionVariables.set('adId', String(json.data.id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Dell XPS 15 9520 i7 16GB 1TB SSD\",\n  \"description\": \"Clean Dell XPS 15 OLED laptop with original charger and protective sleeve. No dents or issues.\",\n  \"price\": 310000,\n  \"currency\": \"PKR\",\n  \"condition\": \"like_new\",\n  \"location\": \"Karachi\",\n  \"contactPhone\": \"+92-300-1234567\",\n  \"images\": [\n    \"https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800\"\n  ],\n  \"categoryId\": 2,\n  \"subcategoryId\": 5\n}"
+            },
+            "url": "{{baseUrl}}/api/ads"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Ad created successfully\",\n  \"data\": {\n    \"id\": 11,\n    \"title\": \"Dell XPS 15 9520 i7 16GB 1TB SSD\",\n    \"price\": 310000,\n    \"currency\": \"PKR\",\n    \"condition\": \"like_new\",\n    \"location\": \"Karachi\",\n    \"status\": \"active\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Ad (Owner/Admin)",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Dell XPS 15 9520 OLED (Price Reduced)\",\n  \"price\": 295000\n}"
+            },
+            "url": "{{baseUrl}}/api/ads/{{adId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Ad Status (Owner/Admin)",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"sold\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ads/{{adId}}/status"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Ad (Owner/Admin)",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/ads/{{adId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Favorites",
+      "item": [
+        {
+          "name": "View My Favorites",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/favorites?page=1&limit=10"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Ad to Favorites",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/favorites/2"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Ad added to favorites\",\n  \"data\": {\n    \"adId\": 2,\n    \"adTitle\": \"MacBook Air M2 13-inch 8GB/256GB\",\n    \"isFavorited\": true,\n    \"favoritesCount\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Check Favorite Status",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/favorites/2/check"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Ad from Favorites",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{baseUrl}}/api/favorites/2"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Search & Filters",
+      "item": [
+        {
+          "name": "Search Ads by Keyword",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ads/search?q=MacBook"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter by Category Slug",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ads?category=electronics-and-computers"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter by Price Range & Sort Ascending",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ads?minPrice=25000&maxPrice=250000&sort=price_asc"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter by Location, Condition & Pagination",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ads?location=Karachi&condition=like_new&page=1&limit=5"
+          },
+          "response": []
+        },
+        {
+          "name": "Combined Search + Filters",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ads/search?q=iPhone&category=mobiles-and-tablets&location=Karachi&minPrice=100000&maxPrice=350000&sort=newest&page=1&limit=10"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
