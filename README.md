@@ -2,8 +2,8 @@
 
 Backend REST API for a classified ads app built with Node.js, Express, SQLite (`sql.js`), JWT auth, and Zod validation.
 
-**Live URL:** `https://YOUR-SERVICE.onrender.com`  
-**Health Check:** `https://YOUR-SERVICE.onrender.com/api/health`  
+**Live URL:** https://ads-api-p6g1.vercel.app  
+**Health Check:** https://ads-api-p6g1.vercel.app/api/health  
 **Postman Collection:** [postman/Classified-Ads-API.postman_collection.json](postman/Classified-Ads-API.postman_collection.json)
 
 ## Features
@@ -122,18 +122,16 @@ Supported query params on `/api/ads` and `/api/ads/search`:
 - `DELETE /api/favorites/:adId` — remove from saved ads
 - `GET /api/favorites/:adId/check` — returns `{ isFavorited }`
 
-## Deployment (Render)
+## Deployment
 
-The repo includes a `render.yaml` and `Dockerfile`.
+Deployed on **Vercel** via `api/index.js` and `vercel.json`. Also includes `render.yaml` and a `Dockerfile` if you want to deploy on Render/Railway instead.
 
-1. Push the code to GitHub and create a Blueprint / Web Service on Render.
-2. Render runs `npm install` and `npm start`, sets `JWT_SECRET`, and checks `/api/health`.
-3. Update the Postman collection with the live URL:
-   ```bash
-   npm run postman:url -- https://YOUR-SERVICE.onrender.com
-   ```
+Update the Postman collection with any deployed URL:
+```bash
+npm run postman:url -- https://ads-api-p6g1.vercel.app
+```
 
-Since Render's free tier uses ephemeral disk storage, the SQLite database resets on redeploy and automatically re-seeds the initial sample data on boot.
+On serverless / free-tier hosts with ephemeral storage (Vercel `/tmp` or Render free), the SQLite database resets on cold starts / redeploys and automatically re-seeds the initial sample data on boot.
 
 ## License
 

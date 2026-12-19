@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import initSqlJs from 'sql.js';
 import { env } from './env.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const require = createRequire(import.meta.url);
 
 let dbInstance = null;
 let currentDbPath = null;
@@ -28,7 +30,10 @@ function persistToDisk() {
 
 export async function initDatabase(customPath) {
   const targetPath = customPath ?? env.dbPath;
-  const SQL = await initSqlJs();
+  const wasmDir = path.dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
+  const SQL = await initSqlJs({
+    locateFile: (file) => path.join(wasmDir, file),
+  });
 
   let fileBuffer = null;
   if (targetPath !== ':memory:' && fs.existsSync(targetPath)) {
